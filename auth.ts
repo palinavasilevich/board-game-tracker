@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/src/lib/db";
 import bcrypt from "bcryptjs";
 import { authConfig } from "./auth.config";
+import { normalizeEmail } from "@/src/shared/lib/email";
 
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   ...authConfig,
@@ -21,7 +22,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+          where: { email: normalizeEmail(credentials.email) },
         });
 
         if (!user?.password) return null;

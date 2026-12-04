@@ -7,6 +7,7 @@ import { Prisma } from "@/src/lib/generated/prisma/client";
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
 import { ROUTES } from "@/src/shared/constants/routes";
+import { emailSchema } from "@/src/shared/lib/email";
 
 const signUpSchema = z
   .object({
@@ -15,7 +16,7 @@ const signUpSchema = z
       .trim()
       .min(1, { error: "Name is required" })
       .max(100, { error: "Name must be at most 100 characters" }),
-    email: z.email().trim().min(1, { error: "Email is required" }),
+    email: emailSchema,
     password: z
       .string()
       .min(1, { error: "Password is required" })

@@ -6,6 +6,7 @@ import { auth, unstable_update } from "@/auth";
 import { prisma } from "@/src/lib/db";
 import { Prisma } from "@/src/lib/generated/prisma/client";
 import { uploadAvatar } from "@/src/lib/cloudinary";
+import { emailSchema } from "@/src/shared/lib/email";
 
 // ── Update profile ────────────────────────────────────────────────────────────
 
@@ -15,7 +16,7 @@ const updateProfileSchema = z.object({
     .trim()
     .min(1, { error: "Name is required" })
     .max(100, { error: "Name must be at most 100 characters" }),
-  email: z.email().trim(),
+  email: emailSchema,
 });
 
 export type UpdateProfileActionState = {

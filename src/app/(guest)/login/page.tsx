@@ -1,13 +1,15 @@
 import { auth } from "@/auth";
 import { LoginForm } from "@/src/components/auth/login-form";
-import { ROUTES } from "@/src/shared/constants/routes";
+import { getSafeCallbackUrl } from "@/src/shared/lib/safe-callback-url";
 import { redirect } from "next/navigation";
 
-export default async function LoginPage() {
+export default async function LoginPage(props: PageProps<"/login">) {
+  const { callbackUrl } = await props.searchParams;
+  const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
   const session = await auth();
 
   if (session?.user) {
-    redirect(ROUTES.MY_GAMES);
+    redirect(safeCallbackUrl);
   }
-  return <LoginForm />;
+  return <LoginForm callbackUrl={safeCallbackUrl} />;
 }

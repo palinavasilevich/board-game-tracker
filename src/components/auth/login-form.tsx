@@ -17,7 +17,11 @@ import { ROUTES } from "@/src/shared/constants/routes";
 import { loginAction } from "@/src/app/(guest)/login/actions";
 import { cn } from "@/src/lib/utils";
 
-export function LoginForm() {
+type LoginFormProps = {
+  callbackUrl: string;
+};
+
+export function LoginForm({ callbackUrl }: LoginFormProps) {
   const [state, action, isPending] = useActionState(loginAction, null);
 
   return (
@@ -26,6 +30,7 @@ export function LoginForm() {
       description="Enter your email below to login to your account"
     >
       <form action={action}>
+        <input type="hidden" name="callbackUrl" value={callbackUrl} />
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="login-email">Email</FieldLabel>

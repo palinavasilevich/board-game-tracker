@@ -3,10 +3,11 @@
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { ROUTES } from "@/src/shared/constants/routes";
+import { emailSchema } from "@/src/shared/lib/email";
+import { getSafeCallbackUrl } from "@/src/shared/lib/safe-callback-url";
 
 const loginSchema = z.object({
-  email: z.email().trim().min(1, { error: "Email is required" }),
+  email: emailSchema,
   password: z.string().min(1, { error: "Password is required" }),
 });
 
@@ -46,7 +47,7 @@ export async function loginAction(
     await signIn("credentials", {
       email,
       password,
-      redirectTo: ROUTES.MY_GAMES,
+      redirectTo: getSafeCallbackUrl(formData.get("callbackUrl")),
     });
 
     return {};
