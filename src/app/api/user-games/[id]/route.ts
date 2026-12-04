@@ -3,6 +3,9 @@ import { prisma } from "@/src/lib/db";
 import { UserGameStatus } from "@/src/lib/generated/prisma/enums";
 import { type NextRequest } from "next/server";
 
+const isValidScore = (score: unknown) =>
+  score === undefined || score === null || (typeof score === "number" && score >= 0 && score <= 10);
+
 export async function PATCH(
   request: NextRequest,
   props: { params: Promise<{ id: string }> },
@@ -18,6 +21,10 @@ export async function PATCH(
 
   if (!status || !Object.values(UserGameStatus).includes(status)) {
     return Response.json({ error: "Invalid status" }, { status: 400 });
+  }
+
+  if (!isValidScore(userScore)) {
+    return Response.json({ error: "Score must be between 0 and 10" }, { status: 400 });
   }
 
   const existing = await prisma.userGame.findUnique({ where: { id } });

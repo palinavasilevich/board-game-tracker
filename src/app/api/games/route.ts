@@ -8,8 +8,8 @@ type UserGameData = { userScore: number | null; userStatus: string | null };
 export async function GET(request: NextRequest) {
   const session = await auth();
   const searchParams = request.nextUrl.searchParams;
-  const limit = Math.min(Number(searchParams.get("limit") ?? 20), 100);
-  const offset = Math.max(Number(searchParams.get("offset") ?? 0), 0);
+  const limit = Math.min(Math.max(Number(searchParams.get("limit")) || 20, 1), 100);
+  const offset = Math.max(Number(searchParams.get("offset")) || 0, 0);
   const search = searchParams.get("search") ?? undefined;
   const genres = searchParams.get("genres")?.split(",").filter(Boolean);
   const sortBy = searchParams.get("sortBy");

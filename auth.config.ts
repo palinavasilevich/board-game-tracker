@@ -11,12 +11,20 @@ export const authConfig: NextAuthConfig = {
     authorized({ auth }) {
       return !!auth?.user;
     },
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.email = user.email;
         token.name = user.name;
         token.picture = user.image ?? null;
+      }
+      // Called by unstable_update() after a profile edit: without this the
+      // JWT keeps the old name/email/avatar until the next sign-in.
+      if (trigger === "update" && session?.user) {
+        const { name, email, image } = session.user;
+        if (name !== undefined) token.name = name;
+        if (email !== undefined) token.email = email;
+        if (image !== undefined) token.picture = image;
       }
       return token;
     },

@@ -1,38 +1,10 @@
-import { NextResponse } from "next/server";
-import { NextRequest } from "next/server";
-import { ROUTES } from "@/src/shared/constants/routes";
+import NextAuth from "next-auth";
+import { authConfig } from "./auth.config";
 
-const PUBLIC_PATHS = new Set(["/", "/login", "/signup"]);
-
-function isPublicPath(pathname: string) {
-  if (PUBLIC_PATHS.has(pathname)) return true;
-
-  if (pathname.startsWith("/api/")) return true;
-
-  return false;
-}
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  if (isPublicPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  const sessionCookie =
-    request.cookies.get("authjs.session-token") ??
-    request.cookies.get("__Secure-authjs.session-token");
-
-  if (!sessionCookie?.value) {
-    return NextResponse.redirect(new URL(ROUTES.LOGIN, request.url));
-  }
-
-  return NextResponse.next();
-}
+// Next.js 16 renamed the `middleware` file convention to `proxy`.
+// The `authorized` callback in auth.config redirects guests to the sign-in page.
+export const { auth: proxy } = NextAuth(authConfig);
 
 export const config = {
-  matcher: [
-    // Exclude API routes, static files, image optimizations, and .png files
-    "/((?!api|_next/static|_next/image|.*\\.*$).*)",
-  ],
+  matcher: ["/my-games/:path*", "/friends/:path*", "/profile/:path*"],
 };

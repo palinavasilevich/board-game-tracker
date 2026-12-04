@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { notFound } from "next/navigation";
 import { getGameById } from "@/src/shared/api/bgg-api";
 import { GameDetailCard } from "@/src/entities/game";
 import { prisma } from "@/src/lib/db";
@@ -12,9 +13,7 @@ export default async function GamePage(props: PageProps<"/game/[gameId]">) {
   const { gameId } = await props.params;
   const [session, game] = await Promise.all([auth(), getGameById(gameId)]);
 
-  if (!game) {
-    return <div>Game not found...</div>;
-  }
+  if (!game) notFound();
 
   let userScore: number | undefined;
   let status: UserGameStatus | undefined;

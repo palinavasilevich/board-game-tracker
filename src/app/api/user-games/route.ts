@@ -10,6 +10,9 @@ export async function GET(request: NextRequest) {
   }
 
   const status = request.nextUrl.searchParams.get("status") as UserGameStatus | null;
+  if (status && !Object.values(UserGameStatus).includes(status)) {
+    return Response.json({ error: "Invalid status" }, { status: 400 });
+  }
 
   const userGames = await prisma.userGame.findMany({
     where: {

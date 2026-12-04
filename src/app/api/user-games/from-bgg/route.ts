@@ -4,6 +4,9 @@ import { getGameById } from "@/src/shared/api/bgg-api";
 import { UserGameStatus } from "@/src/lib/generated/prisma/enums";
 import { type NextRequest } from "next/server";
 
+const isValidScore = (score: unknown) =>
+  score === undefined || score === null || (typeof score === "number" && score >= 0 && score <= 10);
+
 export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -23,6 +26,10 @@ export async function POST(request: NextRequest) {
     !Object.values(UserGameStatus).includes(status)
   ) {
     return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  if (!isValidScore(userScore)) {
+    return Response.json({ error: "Score must be between 0 and 10" }, { status: 400 });
   }
 
   let game = await prisma.game.findUnique({ where: { externalId } });

@@ -33,7 +33,6 @@ export function ProfileForm({ name, email, avatarUrl }: ProfileFormProps) {
     if (state?.success) {
       toast.success("Profile updated successfully.");
       if (fileInputRef.current) fileInputRef.current.value = "";
-      if (state.newAvatarUrl) setPreview(state.newAvatarUrl);
     }
   }, [state]);
 
